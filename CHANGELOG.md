@@ -9,6 +9,10 @@ Earlier changes are recorded in the workspace [`CHANGELOG.md`](../CHANGELOG.md).
 
 ## [Unreleased]
 
+### Added
+
+- `Address` implements `FromStr`, so `"Name <a@b.c>".parse::<Address>()` works. It accepts what `Address::parse` accepts.
+
 ## [0.5.1] - 2026-12-12
 
 ### Security
