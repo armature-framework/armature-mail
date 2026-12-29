@@ -1,6 +1,6 @@
 [package]
 name = "armature-mail"
-version = "0.5.1"
+version = "0.6.0"
 edition = "2024"
 rust-version = "1.100"
 authors = ["Joseph Quinn <quinn.josephr@proton.me>"]
@@ -25,7 +25,7 @@ lettre = { version = "0.11.26", default-features = false, features = ["tokio1-ru
 # Templates
 handlebars = { version = "6.4", optional = true }
 tera = { version = "2.4", optional = true }
-minijinja = { version = "2.24", optional = true }
+minijinja = { version = "3.1", features = ["serde"], optional = true }
 
 # Serialization
 # `rc` is required for `EmailJob::email: Arc<Email>`, which keeps queue retries
@@ -69,7 +69,9 @@ cargo-husky = { version = "1.5", default-features = false, features = ["user-hoo
 tokio = { version = "1.53", features = ["rt-multi-thread", "macros", "sync", "time", "net", "io-util", "fs", "test-util"] }
 async-trait = "0.1"
 tempfile = "3"
-armature-testkit = { path = "../armature-testkit", features = ["containers"] }
+# Unpublished, so it comes from git. A path to a sibling checkout stops
+# Dependabot from reading this manifest. Cargo drops the entry on publish.
+armature-testkit = { git = "https://github.com/armature-framework/armature-testkit", branch = "develop", features = ["containers"] }
 armature-redis = { version = "0.4" }
 redis = { version = "1.7", features = ["tokio-comp"] }
 serde_json = "1.0"

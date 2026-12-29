@@ -3,6 +3,7 @@
 use crate::{MailError, Result};
 use serde::{Deserialize, Serialize};
 use std::fmt;
+use std::str::FromStr;
 
 /// Email address with optional display name.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -115,6 +116,14 @@ impl fmt::Display for Address {
             Some(name) => write!(f, "{} <{}>", name, self.email),
             None => write!(f, "{}", self.email),
         }
+    }
+}
+
+impl FromStr for Address {
+    type Err = MailError;
+
+    fn from_str(s: &str) -> Result<Self> {
+        Self::parse(s)
     }
 }
 
@@ -274,6 +283,13 @@ mod tests {
         let addr = Address::parse("John Doe <john@example.com>").unwrap();
         assert_eq!(addr.email, "john@example.com");
         assert_eq!(addr.name.as_deref(), Some("John Doe"));
+    }
+
+    #[test]
+    fn test_address_from_str() {
+        let addr: Address = "John Doe <john@example.com>".parse().unwrap();
+        assert_eq!(addr, Address::parse("John Doe <john@example.com>").unwrap());
+        assert!("invalid".parse::<Address>().is_err());
     }
 
     #[test]

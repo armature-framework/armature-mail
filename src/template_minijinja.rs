@@ -28,6 +28,7 @@
 //! assert_eq!(rendered.html.as_deref(), Some("<h1>Hello, World!</h1>"));
 //! ```
 
+use minijinja::value::Serde;
 use minijinja::{AutoEscape, Environment};
 use std::path::Path;
 use tracing::debug;
@@ -71,7 +72,7 @@ impl MiniJinjaEngine {
         let mut env = Environment::new();
         env.set_auto_escape_callback(|name| {
             if name.ends_with("/html") {
-                AutoEscape::Custom(ESCAPE_FORMAT)
+                AutoEscape::Custom(ESCAPE_FORMAT.into())
             } else {
                 AutoEscape::None
             }
@@ -80,7 +81,7 @@ impl MiniJinjaEngine {
             match state.auto_escape() {
                 // `|safe` output is already trusted markup — escaping it here
                 // would double-escape every partial and `{{ x|safe }}`.
-                AutoEscape::Custom(ESCAPE_FORMAT) if !value.is_safe() => {
+                AutoEscape::Custom(format) if format == ESCAPE_FORMAT && !value.is_safe() => {
                     out.write_str(&crate::template_dir::escape_html(&value.to_string()))?;
                 }
                 _ => write!(out, "{value}")?,
@@ -130,7 +131,7 @@ impl MiniJinjaEngine {
 
     fn render_part(&self, key: &str, context: &serde_json::Value) -> Result<Option<String>> {
         match self.env.get_template(key) {
-            Ok(template) => Ok(Some(template.render(context)?)),
+            Ok(template) => Ok(Some(template.render(Serde(context))?)),
             // A missing template is not an error here — the caller decides whether
             // the absence of *every* part is fatal.
             Err(e) if e.kind() == minijinja::ErrorKind::TemplateNotFound => Ok(None),

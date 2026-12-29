@@ -9,6 +9,16 @@ Earlier changes are recorded in the workspace [`CHANGELOG.md`](../CHANGELOG.md).
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-29
+
+### Added
+
+- `Address` implements `FromStr`, so `"Name <a@b.c>".parse::<Address>()` works. It accepts what `Address::parse` accepts.
+
+### Changed
+
+- **Breaking (`minijinja` feature):** requires `minijinja` 3.1 (was 2.24). `MiniJinjaEngine::environment_mut` hands out the 3.x `Environment`, so filters and functions registered through it follow minijinja 3's signatures.
+
 ## [0.5.1] - 2026-12-12
 
 ### Security
